@@ -1,15 +1,17 @@
-# Security audit — 2026-10-11
+# Security audit — 2026-12-15
 
-## Results
+## Previous finding and current disposition
 
-- npm audit --omit=dev --audit-level=high: **0 vulnerabilities** in production dependencies.
-- Full npm audit --audit-level=high: reports GitHub advisory GHSA-vfj7-8cjw-p6xm (CVE-2026-93687) through the development-only chain eslint-config-next -> @next/eslint-plugin-next -> fast-glob -> micromatch -> braces@3.0.3.
-- TypeScript, ESLint, the test suite and the optimized production build were run separately.
+- The 2026-10-11 audit recorded GHSA-vfj7-8cjw-p6xm (CVE-2026-93687) through the development-only ESLint dependency chain.
+- GitHub withdrew that advisory on 2026-10-23, stating that it was not a practically exploitable vulnerability: https://github.com/advisories/GHSA-vfj7-8cjw-p6xm
+- The previous report that this was an active High-severity residual finding is superseded. Do not downgrade Next.js or eslint-config-next, and do not add an unreviewed dependency fork or override for this withdrawn advisory.
 
-## Residual finding
+## Verification
 
-The GitHub advisory states that braces versions through 3.0.3 are affected and, as of this audit, lists no patched upstream version. The vulnerable package is reachable only through the development/lint toolchain, not the production dependency tree.
+GitHub Actions CI now runs the locked install, a full dependency audit (including development dependencies), ESLint, TypeScript, Vitest, and the optimized production build on pushes and pull requests.
 
-npm audit fix --force proposed downgrading eslint-config-next to 14.2.35, which would be a breaking mismatch with this Next.js 16 project. This audit did not apply that downgrade or replace braces with an unreviewed third-party fork. Recheck when upstream releases a fix, and keep the production-only audit in CI/deploy verification.
+The first CI run is pending/in progress at the time of this audit update. Its result must be checked before declaring the current dependency graph and application checks clean.
 
-Advisory: https://github.com/advisories/GHSA-vfj7-8cjw-p6xm
+## Operational safety
+
+Release verification must not start a live automation cycle, create a live Stripe checkout, or send outreach. Keep the persisted scheduler pause state and both automatic provider-action flags unchanged during verification.
